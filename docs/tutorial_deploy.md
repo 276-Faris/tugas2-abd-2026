@@ -227,7 +227,7 @@ Klik **Deploy**. Build pertama butuh beberapa menit. Pantau log di panel kanan b
 
 - **Deploy otomatis.** Setiap merge ke `main` langsung tampil dalam hitungan detik. Jika `requirements.txt` berubah, environment dibangun ulang (lebih lama).
 - **Log dan reboot.** Buka aplikasi, klik **Manage app** di kanan bawah. Dari sana bisa melihat log, **Reboot app**, dan mengubah Secrets.
-- **Aplikasi tidur setelah sekitar 12 jam tanpa pengunjung.** Pengunjung akan melihat tombol **"Yes, get this app back up!"**, dan aplikasi bangun dalam kurang dari satu menit. Langkah 8 membuat GitHub Actions mengunjungi dashboard secara berkala agar tidak tidur. Tetap buka dashboard beberapa menit sebelum presentasi.
+- **Aplikasi tidur setelah sekitar 12 jam tanpa pengunjung.** Pengunjung akan melihat tombol **"Yes, get this app back up!"**, dan aplikasi bangun dalam kurang dari satu menit. Langkah 8 membuat GitHub Actions mengunjungi dashboard secara berkala agar tidak tidur. Tetap buka dashboard beberapa menit sebelum merekam video.
 - **Batas sumber daya** sekitar 1 GB memori, sama untuk semua pengguna. Jika muncul *"This app has gone over its resource limits"*, kurangi data yang dimuat ke memori (lihat Langkah 2c).
 - **Uji dari HP**, bukan hanya dari laptop sendiri, lalu tulis URL-nya di `README.md`.
 

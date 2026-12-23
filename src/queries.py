@@ -20,10 +20,17 @@ def _execute_to_polars(
 ) -> pl.DataFrame:
     """Menjalankan kueri berparameter (?) dan mengembalikan Polars DataFrame."""
     rel = con.execute(sql, params)
-    try:
-        return rel.pl()
-    except AttributeError:
-        return pl.from_arrow(rel.fetch_arrow_table())
+    for method_name in ("to_arrow_table", "pl", "fetch_arrow_table", "arrow"):
+        method = getattr(rel, method_name, None)
+        if callable(method):
+            try:
+                result = method()
+                if isinstance(result, pl.DataFrame):
+                    return result
+                return pl.from_arrow(result)
+            except AttributeError:
+                continue
+    raise RuntimeError("Gagal mengonversi hasil kueri DuckDB ke Polars.")
 
 
 def _build_where_clause(

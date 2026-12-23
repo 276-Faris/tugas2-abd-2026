@@ -23,7 +23,7 @@ Folder ini digunakan untuk menempatkan dataset yang dipakai dalam dashboard anal
 Untuk mengunduh file Parquet hasil olahan secara langsung ke folder lokal `data/`, jalankan perintah berikut:
 
 ```bash
-curl -L -o data/amazon_reviews_processed.parquet [https://huggingface.co/datasets/znlingga/amazon-reviews-2023-processed/resolve/main/amazon_reviews_processed.parquet](https://huggingface.co/datasets/znlingga/amazon-reviews-2023-processed/resolve/main/amazon_reviews_processed.parquet)
+curl -L -o data/amazon_reviews_processed.parquet https://huggingface.co/datasets/znlingga/amazon-reviews-2023-processed/resolve/main/amazon_reviews_processed.parquet
 ```
 
 Untuk mengulang seluruh proses dari data mentah, jalankan `notebooks/pipeline_amazon_reviews.ipynb` di Google Colab. Pipeline tersebut mengunduh tiga kategori `.jsonl` dari McAuley-Lab, membersihkan duplikat dan nilai kosong dengan DuckDB tanpa memuat seluruh data ke RAM, lalu menjalankan klasifikasi sentimen offline berbasis TF-IDF dan Logistic Regression pada 160.000 data latih dan 40.000 data uji dengan hasil akurasi 0,8602, F1 Macro 0,7332, dan F1 Weighted 0,8751. Prediksi untuk seluruh 3.456.984 baris dijalankan per batch menggunakan Polars sebelum diunggah ke HuggingFace Datasets tanpa menyertakan `user_id` maupun teks ulasan mentah.

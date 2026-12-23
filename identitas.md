@@ -1,11 +1,9 @@
-# Identitas Kelompok
+## 6. Pembagian Tugas & Tanggung Jawab Anggota Tim
 
-Nama Kelompok: AmazonRvw
+Setiap anggota memegang satu peran, dan nilai perorangan dihitung dari rubrik peran tersebut (lihat bagian **Penilaian** di `README.md`).
 
-| No  | Nama Lengkap          | NIM             | Akun GitHub | Peran                    |
-| :-: | --------------------- | --------------- | ----------- | ------------------------ |
-|  1  | Zaskia Nurismi Lingga | 202310370311158 | @ZnLingga   | Data Backend             |
-|  2  | Fany Fauzah           | 202310370311066 | @Fanyfauzah | Aplikasi Frontend        |
-|  3  | Faris Eka Iswanto     | 202110370311276 | @276-Faris  | Repo & Deploy Maintainer |
-
-Peran menentukan rubrik penilaian perorangan (lihat bagian **Penilaian** di `README.md`). Kelompok 2 orang: salah satu anggota merangkap **Repo & Deploy Maintainer**, tuliskan kedua perannya, misalnya `Data Backend + Maintainer`.
+| Anggota Tim | Peran | Tanggung Jawab Utama di Phase 1 - 4 |
+|-------------|-------|-------------------------------------|
+| Zaskia Nurismi Lingga | Data Backend | Pengunduhan dan pembersihan data, Parquet di HuggingFace Datasets, `src/queries.py`, test di `tests/` |
+| Fany Fauzah | Aplikasi Frontend | `app.py`: filter, visualisasi Plotly, caching, narasi insight |
+| Faris Eka Iswanto | Repo & Deploy Maintainer | Branch protection dan review PR, GitHub Actions, Dockerfile, deploy ke Streamlit Community Cloud, README |

@@ -1,114 +1,114 @@
 # Dokumen Arsitektur & Pitch Proposal Produk Data (Phase 1)
 
-**Mata Kuliah:** Analisis Big Data  
-**Target Check-in:** Pertemuan 10 (Diumumkan Pertemuan 8, repositori dibagikan Pertemuan 9)  
-**Nama Tim:** AmazonRvw  
-**Topik / Judul Produk Data:** Dashboard Analitik Kepuasan dan Sentimen Ulasan Produk Amazon (AmazonRvw)
+- **Mata Kuliah:** Analisis Big Data
+- **Target Check-in:** Pertemuan 10
+- **Nama Tim:** AmazonRvw
+- **Topik / Judul Produk Data:** Dashboard Analitik Kepuasan dan Sentimen Ulasan Produk Amazon
 
 ---
 
-## 1. Problem Statement & Sasaran Pengguna (The Pitch)
+## 1. Problem Statement & Sasaran Pengguna
 
 ### 1.1 Latar Belakang Masalah
+Jumlah ulasan pembeli di platform e-commerce seperti Amazon mencapai jutaan baris dan terus bertambah setiap tahun. Volume data yang besar menyulitkan penjual maupun calon pembeli untuk memantau tren kepuasan pelanggan dari waktu ke waktu, membandingkan kualitas antar kategori produk, serta melihat lonjakan keluhan tanpa bantuan dashboard yang cepat dan interaktif.
 
-Jumlah ulasan pembeli di platform e-commerce seperti Amazon sangat besar hingga mencapai jutaan baris dan terus bertambah setiap tahun. Ukuran data yang besar ini menyulitkan penjual maupun calon pembeli untuk memantau tren kepuasan pelanggan dari waktu ke waktu, membandingkan kualitas antar kategori produk, serta melihat lonjakan keluhan tanpa bantuan dashboard yang cepat dan interaktif.
-
-### 1.2 Target Pengguna (Target Audience)
-
-Pengguna utama produk data ini adalah penjual atau pemilik toko online yang ingin memantau performa produk dan keluhan pembeli, serta calon pembeli dan analis e-commerce yang ingin melihat tingkat kepuasan dan perbandingan ulasan pembeli asli (_verified purchase_) dengan yang bukan.
+### 1.2 Target Pengguna
+Pengguna utama produk data ini adalah penjual atau pemilik toko online yang perlu memantau performa produk serta keluhan pembeli. Selain itu, dashboard juga ditujukan bagi calon pembeli dan analis e-commerce yang ingin melihat tingkat kepuasan pelanggan serta perbandingan ulasan pembeli terverifikasi dengan non-verifikasi.
 
 ### 1.3 Nilai Tambah & Wawasan Utama
-
-Setelah menggunakan dashboard ini, pengguna dapat melihat tren jumlah ulasan dan rata-rata rating antar tahun, mengetahui kategori produk dengan rating tertinggi maupun terendah, melihat perbandingan sentimen ulasan (positif, netral, negatif), serta mendeteksi periode dengan lonjakan ulasan yang tidak biasa.
+Melalui dashboard ini, pengguna dapat memantau tren jumlah ulasan dan rata-rata rating antar tahun, mengidentifikasi kategori produk dengan rating tertinggi maupun terendah, melihat komposisi sentimen positif, netral, dan negatif, serta mendeteksi periode dengan lonjakan ulasan yang tidak biasa.
 
 ---
 
 ## 2. Sumber Dataset & Skala Data
 
-| Parameter                    | Keterangan                                                                                                                                                                                                                                                       |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Nama Dataset**             | Amazon Reviews 2023 — Gabungan 3 Kategori (`All_Beauty`, `Handmade_Products`, `Appliances`)                                                                                                                                                                      |
-| **Sumber Resmi**             | https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023                                                                                                                                                                                                  |
-| **Format Awal**              | `.jsonl` (dibersihkan dan diubah ke `.parquet` secara offline sebelum dipakai di dashboard)                                                                                                                                                                      |
-| **Ukuran Data**              | **1.473,51 MB** (~1,44 GB) dan **3.494.295 baris** (`All_Beauty`: 701.528 baris / 311,48 MB; `Handmade_Products`: 664.162 baris / 275,64 MB; `Appliances`: 2.128.605 baris / 886,39 MB)                                                                          |
-| **Dimensi Waktu / Temporal** | **23 Oktober 2000 – 12 September 2023**, data dicatat per waktu ulasan (`timestamp` milidetik yang diubah ke tanggal harian)                                                                                                                                     |
-| **Fitur / Kolom Kunci**      | `rating`, `title`, `text`, `asin`, `parent_asin`, `user_id`, `timestamp`, `helpful_vote`, `verified_purchase`, ditambah kolom hasil olahan offline `kategori`, `tanggal`, `sentimen`, dan `panjang_ulasan` (kolom `images` dihapus karena sebagian besar kosong) |
+| Parameter | Keterangan |
+| :--- | :--- |
+| **Nama Dataset** | Amazon Reviews 2023 gabungan 3 kategori: `All_Beauty`, `Handmade_Products`, `Appliances` |
+| **Sumber Resmi** | https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023 |
+| **Format & Penyimpanan** | Data mentah berformat `.jsonl`, dibersihkan dan diolah secara offline ke `.parquet`, lalu diunggah ke HuggingFace Datasets agar dibaca aplikasi lewat jalur `hf://` |
+| **Ukuran Data** | 1.473,51 MB atau sekitar 1,44 GB dengan total 3.494.295 baris. Rinciannya: `All_Beauty` 701.528 baris / 311,48 MB, `Handmade_Products` 664.162 baris / 275,64 MB, dan `Appliances` 2.128.605 baris / 886,39 MB |
+| **Dimensi Waktu** | 23 Oktober 2000 hingga 12 September 2023, bersumber dari `timestamp` milidetik yang dikonversi menjadi tanggal harian |
+| **Kolom Kunci** | Kolom mentah terdiri dari `rating`, `title`, `text`, `asin`, `parent_asin`, `user_id`, `timestamp`, `helpful_vote`, dan `verified_purchase`, sedangkan kolom `images` dibuang karena mayoritas kosong. Setelah olahan offline, file Parquet dashboard hanya menyimpan kolom analitik `kategori`, `tanggal`, `rating`, `sentimen`, `verified_purchase`, `panjang_ulasan`, dan `helpful_vote` tanpa menyertakan `user_id` maupun teks ulasan mentah untuk menjaga privasi dan efisiensi memori |
 
 ---
 
-## 3. Diagram Arsitektur Data & Aliran Informasi
+## 3. Diagram Arsitektur Sistem
 
 ```mermaid
 flowchart TD
-    A[Dataset Mentah 3,49M Baris JSONL -> Olah & NLP Offline ke Parquet] --> B[DuckDB In-Process Analytics Engine]
-    B -->|Filter & Agregasi Cepat| C[Polars DataFrame Transformation]
-    C -->|Hasil Ringkas Terstruktur| D[Streamlit Caching Layer @st.cache_data]
-    D --> E[Interactive UI Controls: Sidebar Widgets & Date Pickers]
-    E --> F[Plotly Express / Altair Charts]
-    F --> G[Streamlit Community Cloud Live Web App]
-    H[HuggingFace Datasets: Parquet hasil olahan] -.->|read_parquet hf://| B
+    A["Dataset Mentah Amazon Reviews 2023 - 3,49 Juta Baris JSONL"] --> B["Pipeline Offline: Pembersihan, Ekstraksi Fitur, dan Klasifikasi Sentimen"]
+    B --> C["HuggingFace Datasets - File Parquet Olahan"]
+    C -- "read_parquet hf://" --> D["DuckDB Query Engine"]
+    D -- "Filter dan Agregasi Berparameter" --> E["Polars Transformasi Ringkas"]
+    E --> F["Streamlit Caching - @st.cache_data"]
+    F --> G["Kontrol Sidebar dan Kartu KPI"]
+    G --> H["Visualisasi Interaktif Plotly"]
+    H --> I["Streamlit Community Cloud Live App"]
 ```
 
 ---
 
 ## 4. Rencana Pemrosesan Data & Strategi Caching
 
-### 4.1 Peran DuckDB (SQL Engine)
+### 4.1 Peran DuckDB
+DuckDB membaca dan meringkas file `.parquet` langsung dari HuggingFace Datasets lewat protokol `hf://` tanpa memuat 3,49 juta baris sekaligus ke memori. Karena Parquet menyimpan data per kolom, DuckDB hanya menarik kolom yang dibutuhkan tiap grafik sambil menyaring baris sejak awal menggunakan kueri SQL berparameter `?`.
 
-DuckDB bertugas membaca dan meringkas data langsung dari file `.parquet` tanpa harus memuat 3,49 juta baris sekaligus ke RAM. Karena format Parquet tersusun per kolom, DuckDB hanya membaca kolom yang diperlukan untuk tiap grafik dan langsung menyaring data saat pembacaan.
+Operasi analitik utama yang dikerjakan DuckDB meliputi:
+- Penyaringan data sesuai pilihan filter sidebar berdasarkan kategori, rentang tahun dari kolom `tanggal`, status `verified_purchase`, dan label `sentimen`.
+- Perhitungan 4 metrik KPI sekaligus menjadi satu baris ringkasan, yaitu total ulasan, rata-rata rating, persentase `verified_purchase`, dan total `helpful_vote`.
+- Agregasi grafik antar tab berupa jumlah ulasan dan rata-rata rating per bulan maupun per tahun, distribusi nilai rating 1 sampai 5, komposisi sentimen, serta perbandingan rata-rata rating pembeli terverifikasi dan non-verifikasi per kategori.
+- Perhitungan statistik kuartil box plot menggunakan `QUANTILE_CONT` untuk nilai minimum, Q1, median, Q3, dan maksimum dari `panjang_ulasan` per kategori agar browser tidak perlu memuat jutaan titik mentah.
+- Pembatasan cuplikan tabel detail memakai `LIMIT 500` langsung di kueri SQL.
 
-Operasi analitik berat didelegasikan ke DuckDB diantaranya:
+### 4.2 Peran Polars & Analitik Lanjutan
+Polars hanya menerima tabel hasil agregasi dari DuckDB yang ukurannya sudah kecil sehingga pemakaian RAM tetap rendah. Proses yang ditangani Polars mencakup:
+- Menghitung rata-rata bergerak atau moving average untuk jumlah ulasan dan rata-rata rating bulanan agar pola tren lebih mudah dibaca.
+- Mendeteksi anomali lonjakan ulasan bulanan menggunakan metode Interquartile Range untuk menandai periode yang menyimpang dari sebaran normal.
+- Menghitung persentase komposisi sentimen per kategori untuk grafik stacked bar serta merapikan tabel ringkasan bulanan agar siap diunduh sebagai CSV.
 
-- **Penyaringan sesuai filter sidebar:** menyaring data berdasarkan `kategori`, rentang tahun dari kolom `tanggal`, status `verified_purchase`, dan label `sentimen`.
-- **Perhitungan pada 4 metrik KPI:** menghitung total ulasan, rata-rata `rating`, persentase `verified_purchase`, dan total `helpful_vote` langsung menjadi satu baris ringkasan.
-- **Agregasi grafik antar tab:** menghitung jumlah ulasan dan rata-rata `rating` per bulan dan per tahun, distribusi nilai `rating` 1–5, serta komposisi `sentimen` dan perbandingan rata-rata `rating` _verified_ vs _non-verified_ per kategori.
-- **Statistik kuartil untuk Box Plot:** menghitung nilai minimum, kuartil bawah (Q1), median, kuartil atas (Q3), dan maksimum dari `panjang_ulasan` per kategori langsung di SQL (`QUANTILE_CONT`) agar Plotly tidak perlu memuat jutaan titik mentah ke browser.
-- **Pembatasan cuplikan tabel:** mengambil maksimal 500 baris hasil filter menggunakan `LIMIT 500` langsung di query untuk tampilan tabel detail.
-
-### 4.2 Peran Polars (Transformasi Data)
-
-Polars tidak membaca file mentah, melainkan hanya menerima tabel hasil ringkasan dari DuckDB yang ukurannya sudah sangat kecil. Langkah ini menjaga penggunaan RAM tetap rendah sambil memanfaatkan sintaks Polars yang ringkas untuk proses analitik lanjutan diantaranya:
-
-- **Tren rata-rata bergerak (_moving average_):** menghitung _rolling mean_ dari jumlah ulasan dan rata-rata `rating` bulanan agar garis tren lebih halus dan mudah dibaca.
-- **Deteksi lonjakan anomali (IQR):** menghitung batas atas dan batas bawah _Interquartile Range_ (IQR) dari jumlah ulasan bulanan untuk menandai bulan-bulan dengan lonjakan ulasan yang tidak biasa.
-- **Perhitungan persentase & penyiapan tabel:** menghitung persentase komposisi `sentimen` per kategori untuk grafik _stacked bar_ serta merapikan tabel ringkasan bulanan agar siap diunduh sebagai file CSV.
+Untuk memenuhi analitik lanjutan, klasifikasi sentimen pada teks ulasan dijalankan secara offline dengan pembagian data latih dan data uji serta evaluasi metrik seperti F1-score dan akurasi. Pemrosesan dilakukan bertahap agar hemat memori, lalu label `sentimen` hasilnya disimpan langsung ke Parquet sehingga dashboard tidak perlu menjalankan inferensi model saat runtime.
 
 ### 4.3 Strategi Optimasi Memori & Caching Streamlit
-
-Agar dashboard tetap ringan dan tidak melewati batas 16 GB RAM di HuggingFace Spaces, diterapkan dua metode berikut:
-
-- **Caching hasil kueri dengan `@st.cache_data`:** setiap fungsi yang menjalankan query DuckDB dan olahan Polars dibungkus dengan `@st.cache_data` beserta batas `ttl` (masa simpan) dan `max_entries` (jumlah maksimal kombinasi filter yang disimpan). Saat pengguna berpindah tab tanpa mengubah filter atau kembali ke kombinasi filter yang sama, hasil langsung diambil dari cache tanpa menghitung ulang, sementara batas `max_entries` mencegah RAM penuh oleh tumpukan cache.
-- **Tidak menyimpan data mentah di `st.session_state`:** dataset 3,49 juta baris tidak pernah dimuat penuh ke memori Python ataupun disimpan di `st.session_state`. Memori sesi Streamlit hanya menyimpan pilihan filter pengguna (kategori, rentang tahun, status verified, dan sentimen), sedangkan data yang masuk ke memori aplikasi hanyalah hasil agregasi kecil dan cuplikan maksimal 500 baris.
+Lingkungan Streamlit Community Cloud memiliki batas memori sekitar 1 GB. Agar aplikasi tetap stabil saat melayani interaksi pengguna, diterapkan dua langkah utama:
+- Membungkus fungsi kueri DuckDB dan olahan Polars dengan `@st.cache_data` lengkap dengan parameter `ttl` dan `max_entries`. Saat pengguna berpindah tab tanpa mengubah filter atau kembali ke kombinasi filter sebelumnya, hasil diambil dari cache tanpa kueri ulang, sementara `max_entries` mencegah tumpukan cache menghabiskan RAM.
+- Tidak memuat dataset mentah ke memori Python ataupun menyimpannya di `st.session_state`. State sesi hanya menyimpan nilai filter pengguna, sedangkan data yang masuk ke memori aplikasi dibatasi pada hasil agregasi ringkas dan cuplikan maksimal 500 baris.
 
 ---
 
-## 5. Rencana Tampilan Dashboard (Wireframe & Fitur UI)
+## 5. Rencana Tampilan Dashboard
 
-Dashboard dibangun dengan Streamlit dan Plotly. Seluruh tampilan hanya membaca hasil olahan offline berformat Parquet melalui DuckDB, dengan kolom `kategori`, `tanggal`, `rating`, `sentimen`, `verified_purchase`, `panjang_ulasan`, dan `helpful_vote`.
+Antarmuka dashboard dibangun menggunakan Streamlit dan Plotly dengan sumber data tunggal dari Parquet olahan di HuggingFace Datasets melalui modul `src/queries.py`.
 
-1. **Header & Key Metrics KPI:**
-   - 4 kartu metrik ringkasan yang mengikuti filter yang dipilih:
-     1. **Total Ulasan** terfilter.
-     2. **Rata-rata Rating** (skala 1-5).
-     3. **Persentase Pembeli Asli**, yaitu ulasan dengan `verified_purchase` bernilai benar.
-     4. **Total Klik Bermanfaat**, yaitu jumlah `helpful_vote`.
-2. **Filter Interaktif (Sidebar):**
-   - **Kategori produk** (pilih 1 sampai 3 dari `All_Beauty`, `Handmade_Products`, `Appliances`).
-   - **Slider rentang tahun** (data tahun 2000-2023).
-   - **Status pembeli asli** (semua, verified saja, atau non-verified saja).
-   - **Sentimen** (positif, netral, negatif).
-3. **Panel Visualisasi Utama (4 Tab):**
-   - **Tab 1 — Tren Temporal:** Grafik garis jumlah ulasan atau rata-rata rating per bulan dari tahun ke tahun, dilengkapi garis rata-rata bergerak (_moving average_) dan range slider. Di bawahnya ada bar chart jumlah ulasan per tahun menurut kategori.
-   - **Tab 2 — Distribusi & Anomali:** Bar chart sebaran nilai rating (1-5), box plot sebaran panjang ulasan per kategori, serta grafik jumlah ulasan bulanan dengan penanda lonjakan ulasan yang tidak biasa (pencilan metode IQR).
-   - **Tab 3 — Perbandingan Kategori & Analisis Sentimen :** perbandingan antar 3 kategori produk: komposisi sentimen positif/netral/negatif (stacked bar 100%), rata-rata rating per kategori, dan perbandingan rata-rata rating ulasan _verified_ vs non-verified.
-   - **Tab 4 — Tabel Data Detail:** Cuplikan tabel data hasil filter (500 baris) dengan tombol unduh ringkasan bulanan dalam format CSV.
+1. **Header & Kartu KPI**
+   Empat kartu metrik `st.metric` yang diperbarui mengikuti filter aktif:
+   - Total Ulasan terfilter
+   - Rata-rata Rating skala 1 sampai 5
+   - Persentase Pembeli Asli berdasarkan `verified_purchase` bernilai benar
+   - Total Klik Bermanfaat dari akumulasi `helpful_vote`
+
+2. **Filter Interaktif di Sidebar**
+   - Pilihan kategori produk: `All_Beauty`, `Handmade_Products`, dan `Appliances`
+   - Slider rentang tahun dari 2000 hingga 2023
+   - Status pembeli asli: semua, verified saja, atau non-verified saja
+   - Pilihan label sentimen: positif, netral, dan negatif
+   - Penanganan hasil kosong: bila kombinasi filter tidak menghasilkan baris data, dashboard menampilkan pesan informatif memakai `st.info` atau `st.warning` agar tidak memunculkan error.
+
+3. **Panel Visualisasi Utama dan Narasi Insight**
+   Tersedia 4 tab berisi 8 grafik Plotly dari 3 jenis visualisasi yaitu line chart, bar atau stacked bar chart, dan box plot, disertai minimal 5 narasi insight tertulis langsung di dashboard untuk menjelaskan grafik dan hasil model:
+   - **Tab 1 — Tren Temporal:** grafik garis jumlah ulasan atau rata-rata rating bulanan lengkap dengan garis moving average dan range slider, ditambah bar chart jumlah ulasan per tahun menurut kategori.
+   - **Tab 2 — Distribusi & Anomali:** bar chart distribusi rating 1 sampai 5, box plot sebaran panjang ulasan per kategori, dan grafik jumlah ulasan bulanan dengan penanda lonjakan anomali metode IQR.
+   - **Tab 3 — Perbandingan Kategori & Sentimen:** stacked bar 100 persen komposisi sentimen per kategori, bar chart rata-rata rating per kategori, serta perbandingan rata-rata rating ulasan verified dan non-verified.
+   - **Tab 4 — Tabel Data Detail:** cuplikan 500 baris hasil filter beserta tombol unduh tabel ringkasan bulanan dalam format CSV.
 
 ---
 
 ## 6. Pembagian Tugas & Tanggung Jawab Anggota Tim
 
-| Anggota Tim           | Tanggung Jawab Utama di Phase 1 - 4                                         |
-| --------------------- | --------------------------------------------------------------------------- |
-| Zaskia Nurismi Lingga | Desain arsitektur, data pipeline, dan integrasi Dockerfile                  |
-| Faris Eka Iswanto     | Penyusunan kueri analitik DuckDB dan optimasi partisi Parquet               |
-| Fany Fauzah           | Desain antarmuka Streamlit, visualisasi Plotly, dan deployment ke HF Spaces |
+Pembagian tugas disusun mengikuti tiga peran resmi pada `identitas.md` dan rubrik penilaian repositori:
+
+| Anggota Tim | Peran | Wilayah Kerja Utama | Tanggung Jawab Utama |
+| :--- | :--- | :--- | :--- |
+| **Zaskia Nurismi Lingga** | Data Backend | `src/`, `tests/`, `scripts/`, `notebooks/`, `data/README.md`, HuggingFace Datasets | Pembersihan dataset offline ke Parquet, publikasi dataset di HuggingFace Datasets, klasifikasi sentimen dan evaluasi model, kueri DuckDB berparameter di `src/queries.py`, serta pengujian otomatis di `tests/` |
+| **Faris Eka Iswanto** | Aplikasi Frontend | `app.py`, `pages/`, `.streamlit/config.toml` | Pengembangan UI Streamlit, filter sidebar dan penanganan data kosong, kartu KPI, visualisasi grafik Plotly, caching `@st.cache_data`, serta penyusunan narasi insight di dashboard |
+| **Fany Fauzah** | Repo & Deploy Maintainer | `.github/`, `Dockerfile`, `requirements.txt`, `packages.txt`, `README.md` | Pengelolaan alur Git dan PR, CI GitHub Actions dan workflow keep-alive, `Dockerfile` untuk pengujian lokal, deployment ke Streamlit Community Cloud, laporan `README.md`, serta rilis `v1.0` |

@@ -1,5 +1,3 @@
-"""Dashboard ulasan produk Amazon (tim AmazonRvw)."""
-
 import os
 import time
 

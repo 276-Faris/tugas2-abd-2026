@@ -25,13 +25,13 @@ def muat_data(sumber, kategori, sentimen, awal, akhir, verified):
     f = {
         "kategori_list": list(kategori) or None,
         "sentimen_list": list(sentimen) or None,
-        "tanggal_mulai": awal,
-        "tanggal_selesai": akhir,
+        "tahun_mulai": awal,
+        "tahun_selesai": akhir,
         "verified_purchase": verified,
     }
     fungsi = {
         "kpi": q.query_ringkasan_kpi,
-        "harian": q.query_harian,
+        "bulanan": q.query_tren_bulanan,
         "rating": q.query_distribusi_rating,
         "kategori": q.query_ringkasan_kategori,
         "sentimen": q.query_komposisi_sentimen,
@@ -71,13 +71,13 @@ except Exception as e:
 
 # --- Sidebar ---
 st.sidebar.header("🔍 Filter")
-dmin, dmax = opsi["tanggal_min"], opsi["tanggal_max"]
+thn_min, thn_max = opsi["tahun_min"], opsi["tahun_max"]
 with st.sidebar.form("filter"):
     kategori = st.multiselect("Kategori", opsi["kategori"], placeholder="Semua kategori")
     sentimen = st.multiselect("Sentimen", opsi["sentimen"], placeholder="Semua sentimen")
     status = st.selectbox("Status pembeli", ["Semua", "Terverifikasi", "Tidak terverifikasi"])
-    rentang = st.date_input("Rentang tanggal", (dmin, dmax), min_value=dmin, max_value=dmax)
-    gran = st.radio("Granularitas tren", ["Harian", "Mingguan", "Bulanan"], index=2, horizontal=True)
+    awal, akhir = st.slider("Rentang tahun", thn_min, thn_max, (thn_min, thn_max))
+    gran = st.radio("Granularitas tren", ["Bulanan", "Triwulan", "Tahunan"], horizontal=True)
     st.form_submit_button("Terapkan filter", type="primary", width="stretch")
 
 st.sidebar.divider()
@@ -85,10 +85,6 @@ tanpa_cache = st.sidebar.toggle("Mode demo: matikan cache", help="Untuk membandi
 if st.sidebar.button("Kosongkan cache data", width="stretch"):
     st.cache_data.clear()
 
-if len(rentang) != 2:
-    st.warning("Pilih tanggal awal dan tanggal akhir, lalu klik Terapkan filter.")
-    st.stop()
-awal, akhir = rentang
 verified = {"Semua": None, "Terverifikasi": True, "Tidak terverifikasi": False}[status]
 
 mulai = time.perf_counter()
@@ -100,7 +96,7 @@ if tanpa_cache:
 # --- Judul dan KPI ---
 st.title("🛍️ Dashboard Ulasan Produk Amazon")
 st.caption(
-    f"Sumber: Amazon Reviews 2023 (McAuley Lab) | Periode {awal:%d/%m/%Y} sampai {akhir:%d/%m/%Y} | "
+    f"Sumber: Amazon Reviews 2023 (McAuley Lab) | Tahun {awal} sampai {akhir} | "
     f"Kategori: {', '.join(kategori) or 'semua'} | Sentimen: {', '.join(sentimen) or 'semua'}"
 )
 
@@ -117,7 +113,12 @@ k3.metric("Ulasan positif", f"{desimal(kpi['persen_positif'], 1)}%", border=True
           help="Sentimen hasil prediksi model (F1 macro 0,73).")
 k4.metric("Pembeli terverifikasi", f"{desimal(kpi['persen_verified'], 1)}%", border=True)
 
-harian, kat, rating = d["harian"], d["kategori"], d["rating"]
+kat, rating = d["kategori"], d["rating"]
+# Tren bulanan dari query engine; total_rating dipakai untuk rata-rata berbobot.
+harian = d["bulanan"].with_columns(
+    pl.col("periode").alias("tanggal"),
+    (pl.col("rata_rating") * pl.col("jumlah_ulasan")).alias("total_rating"),
+)
 komposisi, ver = d["sentimen"], d["verified"]
 bulanan = q.deteksi_anomali_iqr_polars(per_periode(harian, "1mo"))
 
@@ -156,14 +157,14 @@ insight["pembeli"] = (
     if len(v) == 2 else "Pilih status pembeli 'Semua' untuk membandingkan."
 )
 
-pola_hari = (
-    harian.group_by(pl.col("tanggal").dt.weekday().alias("no"))
-    .agg(pl.col("jumlah_ulasan").sum()).sort("no")
-    .with_columns(pl.col("no").replace_strict(dict(enumerate(HARI, 1)), return_dtype=pl.String).alias("hari"))
+pola_bulan = (
+    harian.group_by(pl.col("tanggal").dt.month().alias("bulan"))
+    .agg(pl.col("jumlah_ulasan").sum()).sort("bulan")
 )
-ramai = pola_hari.sort("jumlah_ulasan", descending=True).row(0, named=True)
-insight["hari"] = (
-    f"Hari paling ramai: **{ramai['hari']}** ({desimal(100 * ramai['jumlah_ulasan'] / total, 1)}% ulasan)."
+ramai = pola_bulan.sort("jumlah_ulasan", descending=True).row(0, named=True)
+insight["musim"] = (
+    f"Bulan kalender paling ramai (gabungan semua tahun): **bulan {ramai['bulan']}** "
+    f"({desimal(100 * ramai['jumlah_ulasan'] / total, 1)}% ulasan)."
 )
 
 lonjakan = bulanan.filter(pl.col("is_outlier"))
@@ -179,7 +180,7 @@ t1, t2, t3, t4, t5 = st.tabs(
 with t1:
     metrik = st.radio("Metrik", ["Jumlah ulasan", "Rata-rata rating"], horizontal=True)
     kolom = "jumlah_ulasan" if metrik == "Jumlah ulasan" else "rata_rating"
-    data = per_periode(harian, {"Harian": "1d", "Mingguan": "1w", "Bulanan": "1mo"}[gran])
+    data = per_periode(harian, {"Bulanan": "1mo", "Triwulan": "1q", "Tahunan": "1y"}[gran])
     fig = px.line(data.to_pandas(), x="periode", y=kolom, markers=data.height <= 400)
     tampilkan(fig, f"{metrik} ({gran.lower()})", "", metrik)
     st.info(insight["tren"])
@@ -207,9 +208,9 @@ with t2:
         st.info(insight["pembeli"])
 
 with t3:
-    fig = px.bar(pola_hari.to_pandas(), x="hari", y="jumlah_ulasan")
-    tampilkan(fig, "Jumlah ulasan per hari dalam seminggu", "", "Jumlah ulasan")
-    st.info(insight["hari"])
+    fig = px.bar(pola_bulan.to_pandas(), x="bulan", y="jumlah_ulasan")
+    tampilkan(fig, "Jumlah ulasan per bulan kalender", "Bulan", "Jumlah ulasan")
+    st.info(insight["musim"])
     peta = harian.group_by(
         pl.col("tanggal").dt.year().alias("tahun"), pl.col("tanggal").dt.month().alias("bulan")
     ).agg(pl.col("jumlah_ulasan").sum())

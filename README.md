@@ -17,8 +17,8 @@
 
 - **Live Dashboard (Streamlit Community Cloud):** `https://amazon-rvw.streamlit.app/`
 - **Dataset Olahan (HuggingFace Datasets):** `https://huggingface.co/datasets/znlingga/amazon-reviews-2023-processed`
-- **Video Presentasi (3–4 Menit):** `coming_soon`
-
+- **Video Presentasi (3–4 Menit):** `https://drive.google.com/drive/folders/1h9rdrpGu3hRryXWRiJoY1uGEX4yS1AYf?usp=sharing`
+*untuk frame video Fany Fauzah tidak menampilkan orangnya karena kamera yang bermasalah
 ---
 
 ## Prasyarat dan Menjalankan Dashboard Secara Lokal
@@ -125,5 +125,6 @@ Wajib diisi oleh seluruh kelompok:
 | :--- | :--- | :--- | :--- |
 | **Zaskia Nurismi Lingga** | Data Backend | Google Gemini | Bahan diskusi teknis, membantu mempelajari alur sistem serta kelengkapan tahapan pengerjaan agar tidak ada syarat yang terlewat, dan mencari referensi kode yang dibutuhkan (kueri DuckDB berparameter, *unit test* `pytest`, dan perapian dokumentasi). |
 | **Fany Fauzah** | Aplikasi Frontend | Claude | Penulisan kode `app.py` (filter, visualisasi Plotly, *caching*, *insight*, dan tata letak) |
+| **Faris Eka Iswanto** | Repo & Deploy Maintainer | Google Gemini | Troubleshoot merge conflict, membantu penulisan dan edit file `.dockerignore`, `requirements.txt` dan `Dockerfile`, dan pengembangan kalimat deskripsi bagian insight dan etika data pada README laporan. |
 
 - **Komitmen Tim:** Seluruh anggota tim memahami sepenuhnya kode yang diserahkan dan bertanggung jawab penuh atas integritas serta fungsionalitas aplikasi saat evaluasi/presentasi.

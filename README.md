@@ -117,7 +117,12 @@ Untuk mematuhi prinsip **minimisasi data** dan **pembatasan tujuan** dalam UU PD
 ## Pernyataan Penggunaan AI (AI Disclosure Statement)
 
 Wajib diisi oleh seluruh kelompok:
-- **Apakah menggunakan AI (ChatGPT / Claude / GitHub Copilot / LLM lain)?** [Ya / Tidak]
-- **Jika Ya, sebutkan alat yang digunakan:** [Sebutkan alat]
-- **Komponen mana yang dibantu AI:** [Misal: saran kueri SQL window function, perbaikan CSS layout]
+- **Apakah menggunakan AI (ChatGPT / Claude / GitHub Copilot / LLM lain)?** Ya (digunakan oleh seluruh anggota tim sesuai rincian di bawah).
+- **Jika Ya, sebutkan alat yang digunakan:** Rincian alat per anggota tercantum pada tabel berikut.
+- **Komponen mana yang dibantu AI:**
+
+| Anggota | Peran | Alat AI yang Digunakan | Komponen yang Dibantu |
+| :--- | :--- | :--- | :--- |
+| **Zaskia Nurismi Lingga** | Data Backend | Google Gemini | Bahan diskusi teknis, membantu mempelajari alur sistem serta kelengkapan tahapan pengerjaan agar tidak ada syarat yang terlewat, dan mencari referensi kode yang dibutuhkan (kueri DuckDB berparameter, *unit test* `pytest`, dan perapian dokumentasi). |
+
 - **Komitmen Tim:** Seluruh anggota tim memahami sepenuhnya kode yang diserahkan dan bertanggung jawab penuh atas integritas serta fungsionalitas aplikasi saat evaluasi/presentasi.

@@ -124,5 +124,6 @@ Wajib diisi oleh seluruh kelompok:
 | Anggota | Peran | Alat AI yang Digunakan | Komponen yang Dibantu |
 | :--- | :--- | :--- | :--- |
 | **Zaskia Nurismi Lingga** | Data Backend | Google Gemini | Bahan diskusi teknis, membantu mempelajari alur sistem serta kelengkapan tahapan pengerjaan agar tidak ada syarat yang terlewat, dan mencari referensi kode yang dibutuhkan (kueri DuckDB berparameter, *unit test* `pytest`, dan perapian dokumentasi). |
+| **Fany Fauzah** | Aplikasi Frontend | Claude | Penulisan kode `app.py` (filter, visualisasi Plotly, *caching*, *insight*, dan tata letak) |
 
 - **Komitmen Tim:** Seluruh anggota tim memahami sepenuhnya kode yang diserahkan dan bertanggung jawab penuh atas integritas serta fungsionalitas aplikasi saat evaluasi/presentasi.

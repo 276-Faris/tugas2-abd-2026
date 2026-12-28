@@ -105,5 +105,5 @@ Setiap anggota memegang satu peran, dan nilai perorangan dihitung dari rubrik pe
 | Anggota Tim | Peran | Tanggung Jawab Utama di Phase 1 - 4 |
 |-------------|-------|-------------------------------------|
 | Zaskia Nurismi Lingga | Data Backend | Pengunduhan dan pembersihan data, Parquet di HuggingFace Datasets, `src/queries.py`, test di `tests/` |
-| Faris Eka Iswanto | Aplikasi Frontend | `app.py`: filter, visualisasi Plotly, caching, narasi insight |
-| Fany Fauzah | Repo & Deploy Maintainer | Branch protection dan review PR, GitHub Actions, Dockerfile, deploy ke Streamlit Community Cloud, README |
+| Fany Fauzah | Aplikasi Frontend | `app.py`: filter, visualisasi Plotly, caching, narasi insight |
+| Faris Eka Iswanto | Repo & Deploy Maintainer | Branch protection dan review PR, GitHub Actions, Dockerfile, deploy ke Streamlit Community Cloud, README |
